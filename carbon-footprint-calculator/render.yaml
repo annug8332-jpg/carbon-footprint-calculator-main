@@ -1,0 +1,19 @@
+# Optional "Blueprint": Render can create the backend service from this file.
+services:
+  - type: web
+    name: carbon-footprint-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    plan: free
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false   # paste your Atlas connection string in the Render dashboard
+      - key: MONGODB_DB
+        value: carbon_footprint

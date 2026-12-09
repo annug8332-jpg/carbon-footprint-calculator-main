@@ -1,0 +1,2863 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Weekly Carbon Footprint Calculator</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-alt: #eaf2ed;
+      --border: #d4e0d8;
+      --ink: #111e16;
+      --muted: #4e6355;
+      --brand: #15803d;
+      --brand-hover: #166534;
+      --brand-ink: #ffffff;
+      --brand-soft: #dcfce7;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --warn-soft: #fef3c7;
+      --warn-ink: #92400e;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 12px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.03);
+      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0f291e;
+      --border: #334155;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --brand: #22c55e;
+      --brand-hover: #4ade80;
+      --brand-ink: #052e16;
+      --brand-soft: #14532d;
+      --accent: #14b8a6;
+      --accent-soft: #115e59;
+      --danger: #ef4444;
+      --danger-soft: #7f1d1d;
+      --warn-soft: #78350f;
+      --warn-ink: #fef08a;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* Header */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow);
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      border: 1px solid var(--brand);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1);
+    }
+
+    .nav-tab {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .nav-tab.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+      border-color: var(--brand);
+    }
+
+    .nav-tab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .theme-toggle-btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--brand);
+      transform: translateY(-1px);
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: 13px;
+    }
+
+    .user-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: var(--space-6) var(--space-4) var(--space-8);
+    }
+
+    .page-view {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    .page-header {
+      margin-bottom: var(--space-6);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .page-header-text {
+      max-width: 680px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0 0 var(--space-1);
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .page-subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* Hero Banner with Real Image */
+    .hero-banner {
+      background: linear-gradient(135deg, var(--surface-alt) 0%, var(--surface) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-6);
+      margin-bottom: var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-6);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-text {
+      max-width: 580px;
+      z-index: 2;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 0 0 var(--space-2);
+      color: var(--ink);
+    }
+
+    .hero-desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .hero-image-wrap {
+      width: 220px;
+      height: 130px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-lg);
+      border: 2px solid var(--surface);
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .hero-image-wrap {
+        display: block;
+      }
+    }
+
+    .hero-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--space-6);
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+
+    @media (min-width: 840px) {
+      .grid-2 {
+        grid-template-columns: 1.35fr 1fr;
+        align-items: start;
+      }
+      .grid-equal {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Category Image Cards */
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+
+    .category-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 var(--space-4);
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      color: var(--ink);
+    }
+
+    .section-title-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Form Controls & Tactile Sliders / Steppers */
+    .form-group {
+      margin-bottom: var(--space-4);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    @media (min-width: 560px) {
+      .form-row {
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .label-with-icon {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field-hint {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      width: 100%;
+      font: inherit;
+      font-size: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.3s;
+    }
+
+    .input-wrap input[type="number"] {
+      padding-right: 56px;
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      font-weight: 600;
+    }
+
+    /* Tactile Range Slider */
+    .input-slider {
+      width: 100%;
+      height: 6px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: var(--border);
+      border-radius: 999px;
+      outline: none;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    .input-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--brand);
+      border: 2px solid var(--surface);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.15s;
+    }
+
+    .input-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Stepper Pills */
+    .stepper-pills {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .stepper-pill {
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .stepper-pill:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
+
+    /* Buttons */
+    .btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      border-color: var(--muted);
+    }
+
+    .btn-danger {
+      background: var(--surface);
+      color: var(--danger);
+      border-color: var(--border);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    /* Projection Toggle Pill Switch */
+    .projection-toggle {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .projection-btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .projection-btn.active {
+      background: var(--surface);
+      color: var(--brand);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    /* Benchmark Gauge & Rating Badge */
+    .benchmark-gauge-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    .gauge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .gauge-track {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease, background-color 0.4s ease;
+    }
+
+    .rating-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .rating-low {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--brand);
+    }
+
+    .rating-avg {
+      background: var(--warn-soft);
+      color: var(--warn-ink);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .rating-high {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    /* Relatable Impact Translator Card */
+    .impact-translator-card {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-3);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    .translator-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: 8px 10px;
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .translator-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .translator-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      display: block;
+      line-height: 1.2;
+    }
+
+    .translator-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-sample {
+      background: var(--warn-soft);
+      color: var(--warn-ink);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .badge-green {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: var(--surface-alt);
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Total Banners & Metrics */
+    .total-banner {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-4) var(--space-6);
+      margin-bottom: var(--space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+    }
+
+    .total-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .total-value {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--brand);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-8) var(--space-4);
+      color: var(--muted);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+    }
+
+    .empty-state p {
+      margin: 0 0 var(--space-3);
+      font-size: 15px;
+    }
+
+    .inline-msg {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      margin-bottom: var(--space-4);
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inline-msg.error {
+      display: flex;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .inline-msg.info {
+      display: flex;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--brand);
+    }
+
+    .auth-container {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .auth-switch {
+      display: flex;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: var(--space-3);
+    }
+
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-top: var(--space-4);
+    }
+
+    .scenario-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .scenario-item:hover {
+      border-color: var(--brand);
+      transform: translateX(2px);
+    }
+
+    .scenario-meta {
+      font-size: 13px;
+    }
+
+    .scenario-meta strong {
+      display: block;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    /* Interactive Data Visualization Charts & Inline Bars */
+    .category-chart-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3) var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-2);
+    }
+
+    .chart-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .chart-bar-container {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--border);
+      margin: 6px 0 var(--space-3);
+    }
+
+    .chart-segment {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    .segment-transport { background: #0284c7; }
+    .segment-energy { background: #eab308; }
+    .segment-diet { background: #16a34a; }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .inline-progress-track {
+      width: 100%;
+      max-width: 100px;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    .inline-progress-fill {
+      height: 100%;
+      background: var(--brand);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .compare-bar-container {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+      min-width: 90px;
+    }
+
+    .compare-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .compare-bar-track {
+      flex: 1;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .compare-bar-fill-base {
+      height: 100%;
+      background: #64748b;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .compare-bar-fill-better {
+      height: 100%;
+      background: var(--brand);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Gallery / Visual Cards Grid */
+    .visual-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-4);
+      margin-top: var(--space-4);
+    }
+
+    .gallery-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .gallery-card img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+    }
+
+    .gallery-body {
+      padding: var(--space-3);
+    }
+
+    .gallery-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: var(--ink);
+    }
+
+    .gallery-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* FAQ Accordion Styling */
+    .faq-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .faq-question {
+      width: 100%;
+      padding: 14px 16px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+      background: none;
+      border: none;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .faq-question:hover {
+      color: var(--brand);
+      background: var(--surface-alt);
+    }
+
+    .faq-icon {
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-icon {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer {
+      display: none;
+      padding: 0 16px 14px 16px;
+      font-size: 14px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      line-height: 1.6;
+    }
+
+    .faq-item.open .faq-answer {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.4 19 2c1 2 2 4.1 2 7 0 6-4.5 11-10 11z"></path>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+          </svg>
+        </span>
+        <h1 class="brand-title">
+          Weekly Carbon Calculator
+        </h1>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button type="button" class="nav-tab active" data-page="calculator">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M8 18h.01M12 18h.01"/></svg>
+          Calculator
+        </button>
+        <button type="button" class="nav-tab" data-page="results">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Results
+        </button>
+        <button type="button" class="nav-tab" data-page="compare">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3"/><path d="M21 3l-7 7"/><path d="M3 3l7 7"/></svg>
+          Compare Scenarios
+        </button>
+        <button type="button" class="nav-tab" data-page="methodology">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Methodology
+        </button>
+        <button type="button" class="nav-tab" data-page="auth" id="navAuthBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Login / Register
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Dark/Light Mode">
+          <svg class="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <span id="themeToggleLabel">Dark Mode</span>
+        </button>
+
+        <div class="user-area">
+          <span class="user-pill" id="currentUserStatus">Guest (Not logged in)</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn" style="display: none;">Log out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- HERO BANNER WITH REAL IMAGE -->
+    <div class="hero-banner">
+      <div class="hero-text">
+        <h2 class="hero-title">Track &amp; Reduce Your Campus Footprint</h2>
+        <p class="hero-desc">Measure weekly travel, electricity, and dietary emissions, explore greener alternatives, and calculate exact CO₂e savings.</p>
+      </div>
+      <div class="hero-image-wrap">
+        <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=600&q=80" alt="Green Sustainable Campus Environment" loading="lazy">
+      </div>
+    </div>
+
+    <!-- PAGE 1: CALCULATOR -->
+    <section id="page-calculator" class="page-view active" aria-labelledby="title-calculator">
+      <div class="page-header">
+        <div class="page-header-text">
+          <h2 class="page-title" id="title-calculator">Weekly Activity Calculator</h2>
+          <p class="page-subtitle">Enter your weekly transport, electricity usage, and meals to calculate your carbon footprint.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div id="calcMessage" class="inline-msg" role="status"></div>
+
+          <form id="calculatorForm" novalidate>
+            <div class="form-group">
+              <label for="scenarioName">
+                Scenario Name
+                <span class="field-hint">E.g. "My Current Week" or "Better Week (Bus + Veg)"</span>
+              </label>
+              <input type="text" id="scenarioName" placeholder="e.g. Current Week" required>
+            </div>
+
+            <div class="category-header">
+              <img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=120&q=80" class="category-thumb" alt="Green Transit" loading="lazy">
+              <h3 class="section-title" style="border:none; margin:0; padding:0; width:100%;">
+                <span class="section-title-icon">
+                  <span class="icon-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                  </span>
+                  Transport (Weekly Distance)
+                </span>
+              </h3>
+            </div>
+            <div class="form-row">
+              <div>
+                <label for="carKm" class="label-with-icon">
+                  🚗 Car Travel
+                </label>
+                <div class="input-wrap">
+                  <input type="number" id="carKm" min="0" max="200" step="any" value="0" data-activity="car_km">
+                  <span class="input-unit">km</span>
+                </div>
+                <input type="range" class="input-slider" id="carKmRange" min="0" max="200" value="0" data-sync="carKm">
+                <div class="stepper-pills">
+                  <button type="button" class="stepper-pill" data-step-target="carKm" data-step-val="5">+5 km</button>
+                  <button type="button" class="stepper-pill" data-step-target="carKm" data-step-val="10">+10 km</button>
+                  <button type="button" class="stepper-pill" data-step-target="carKm" data-step-val="25">+25 km</button>
+                </div>
+              </div>
+
+              <div>
+                <label for="busKm" class="label-with-icon">
+                  🚌 Bus Travel
+                </label>
+                <div class="input-wrap">
+                  <input type="number" id="busKm" min="0" max="200" step="any" value="0" data-activity="bus_km">
+                  <span class="input-unit">km</span>
+                </div>
+                <input type="range" class="input-slider" id="busKmRange" min="0" max="200" value="0" data-sync="busKm">
+                <div class="stepper-pills">
+                  <button type="button" class="stepper-pill" data-step-target="busKm" data-step-val="5">+5 km</button>
+                  <button type="button" class="stepper-pill" data-step-target="busKm" data-step-val="10">+10 km</button>
+                  <button type="button" class="stepper-pill" data-step-target="busKm" data-step-val="25">+25 km</button>
+                </div>
+              </div>
+
+              <div>
+                <label for="cycleKm" class="label-with-icon">
+                  🚲 Cycle / Walk
+                </label>
+                <div class="input-wrap">
+                  <input type="number" id="cycleKm" min="0" max="200" step="any" value="0" data-activity="cycle_km">
+                  <span class="input-unit">km</span>
+                </div>
+                <input type="range" class="input-slider" id="cycleKmRange" min="0" max="200" value="0" data-sync="cycleKm">
+                <div class="stepper-pills">
+                  <button type="button" class="stepper-pill" data-step-target="cycleKm" data-step-val="5">+5 km</button>
+                  <button type="button" class="stepper-pill" data-step-target="cycleKm" data-step-val="10">+10 km</button>
+                  <button type="button" class="stepper-pill" data-step-target="cycleKm" data-step-val="25">+25 km</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="category-header">
+              <img src="https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?auto=format&fit=crop&w=120&q=80" class="category-thumb" alt="Renewable Energy" loading="lazy">
+              <h3 class="section-title" style="border:none; margin:0; padding:0; width:100%;">
+                <span class="section-title-icon">
+                  <span class="icon-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  </span>
+                  Energy Usage (Weekly)
+                </span>
+              </h3>
+            </div>
+            <div class="form-row">
+              <div>
+                <label for="electricityKwh" class="label-with-icon">
+                  ⚡ Electricity Used
+                </label>
+                <div class="input-wrap">
+                  <input type="number" id="electricityKwh" min="0" max="300" step="any" value="0" data-activity="electricity_kwh">
+                  <span class="input-unit">kWh</span>
+                </div>
+                <input type="range" class="input-slider" id="electricityKwhRange" min="0" max="300" value="0" data-sync="electricityKwh">
+                <div class="stepper-pills">
+                  <button type="button" class="stepper-pill" data-step-target="electricityKwh" data-step-val="5">+5 kWh</button>
+                  <button type="button" class="stepper-pill" data-step-target="electricityKwh" data-step-val="15">+15 kWh</button>
+                  <button type="button" class="stepper-pill" data-step-target="electricityKwh" data-step-val="30">+30 kWh</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="category-header">
+              <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=120&q=80" class="category-thumb" alt="Sustainable Food Choice" loading="lazy">
+              <h3 class="section-title" style="border:none; margin:0; padding:0; width:100%;">
+                <span class="section-title-icon">
+                  <span class="icon-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                  </span>
+                  Diet &amp; Meals (Weekly Count)
+                </span>
+              </h3>
+            </div>
+            <div class="form-row">
+              <div>
+                <label for="meatMeals" class="label-with-icon">
+                  🥩 Meat Meals
+                </label>
+                <div class="input-wrap">
+                  <input type="number" id="meatMeals" min="0" max="21" step="any" value="0" data-activity="meat_meals">
+                  <span class="input-unit">meals</span>
+                </div>
+                <input type="range" class="input-slider" id="meatMealsRange" min="0" max="21" value="0" data-sync="meatMeals">
+                <div class="stepper-pills">
+                  <button type="button" class="stepper-pill" data-step-target="meatMeals" data-step-val="1">+1 meal</button>
+                  <button type="button" class="stepper-pill" data-step-target="meatMeals" data-step-val="3">+3 meals</button>
+                  <button type="button" class="stepper-pill" data-step-target="meatMeals" data-step-val="7">+7 meals</button>
+                </div>
+              </div>
+              <div>
+                <label for="vegMeals" class="label-with-icon">
+                  🥗 Vegetarian Meals
+                </label>
+                <div class="input-wrap">
+                  <input type="number" id="vegMeals" min="0" max="21" step="any" value="0" data-activity="veg_meals">
+                  <span class="input-unit">meals</span>
+                </div>
+                <input type="range" class="input-slider" id="vegMealsRange" min="0" max="21" value="0" data-sync="vegMeals">
+                <div class="stepper-pills">
+                  <button type="button" class="stepper-pill" data-step-target="vegMeals" data-step-val="1">+1 meal</button>
+                  <button type="button" class="stepper-pill" data-step-target="vegMeals" data-step-val="3">+3 meals</button>
+                  <button type="button" class="stepper-pill" data-step-target="vegMeals" data-step-val="7">+7 meals</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-group">
+              <button type="submit" class="btn btn-primary">Save Scenario &amp; View Results</button>
+              <button type="button" class="btn btn-secondary" id="makeBetterDraftBtn">Prefill "Better" Version of Current Inputs</button>
+              <button type="button" class="btn btn-secondary" id="resetCalcBtn">Reset to 0</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">
+            <span>Live Weekly Preview</span>
+            <span class="badge badge-sample">Sample Factors</span>
+          </h3>
+
+          <div class="total-banner">
+            <span class="total-label">Estimated Weekly Footprint</span>
+            <span class="total-value"><span id="liveTotalKg">0</span> kg CO₂e</span>
+          </div>
+
+          <!-- FOOTPRINT RATING BADGE & BENCHMARK GAUGE -->
+          <div class="benchmark-gauge-card">
+            <div class="gauge-header">
+              <span class="chart-title">Campus Benchmark Level</span>
+              <span id="liveRatingBadge" class="rating-badge rating-low">Low Impact</span>
+            </div>
+            <div class="gauge-track">
+              <div id="liveGaugeFill" class="gauge-fill" style="width: 0%; background-color: var(--brand);"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:4px;">
+              <span>0 kg (Optimal)</span>
+              <span>25 kg (Campus Avg)</span>
+              <span>50+ kg</span>
+            </div>
+          </div>
+
+          <!-- DYNAMIC CATEGORY BREAKDOWN CHART BAR -->
+          <div class="category-chart-card">
+            <div class="chart-header">
+              <span class="chart-title">Category Emission Split</span>
+            </div>
+            <div class="chart-bar-container">
+              <div id="liveSegTransport" class="chart-segment segment-transport" style="width: 33%;"></div>
+              <div id="liveSegEnergy" class="chart-segment segment-energy" style="width: 33%;"></div>
+              <div id="liveSegDiet" class="chart-segment segment-diet" style="width: 34%;"></div>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot segment-transport"></span> Transport (<span id="liveLegendTransport">0%</span>)</span>
+              <span class="legend-item"><span class="legend-dot segment-energy"></span> Energy (<span id="liveLegendEnergy">0%</span>)</span>
+              <span class="legend-item"><span class="legend-dot segment-diet"></span> Diet (<span id="liveLegendDiet">0%</span>)</span>
+            </div>
+          </div>
+
+          <!-- RELATABLE REAL-WORLD IMPACT TRANSLATOR -->
+          <div class="impact-translator-card">
+            <div class="translator-item">
+              <span class="translator-icon">📱</span>
+              <div>
+                <span class="translator-val" id="liveEqPhones">0</span>
+                <span class="translator-lbl">Smartphones Charged</span>
+              </div>
+            </div>
+            <div class="translator-item">
+              <span class="translator-icon">🌳</span>
+              <div>
+                <span class="translator-val" id="liveEqTrees">0</span>
+                <span class="translator-lbl">Tree-Weeks Absorbed</span>
+              </div>
+            </div>
+            <div class="translator-item">
+              <span class="translator-icon">🚗</span>
+              <div>
+                <span class="translator-val" id="liveEqGasCar">0 km</span>
+                <span class="translator-lbl">Gas Car Driving Equivalent</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Activity</th>
+                  <th class="num">Input</th>
+                  <th class="num">Factor</th>
+                  <th class="num">CO₂e (kg)</th>
+                </tr>
+              </thead>
+              <tbody id="livePreviewBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Visual Gallery Cards -->
+          <div class="visual-gallery">
+            <div class="gallery-card">
+              <img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=400&q=80" alt="Campus Transit" loading="lazy">
+              <div class="gallery-body">
+                <h4 class="gallery-title">Public Transit Impact</h4>
+                <p class="gallery-desc">Taking the campus bus emits only 0.1 kg CO₂e/km—half that of driving solo.</p>
+              </div>
+            </div>
+            <div class="gallery-card">
+              <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=400&q=80" alt="Plant Based Dining" loading="lazy">
+              <div class="gallery-body">
+                <h4 class="gallery-title">Plant-Based Dining</h4>
+                <p class="gallery-desc">Vegetarian meals produce 80% lower lifecycle emissions than meat options.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: RESULTS -->
+    <section id="page-results" class="page-view" aria-labelledby="title-results">
+      <div class="page-header">
+        <div class="page-header-text">
+          <h2 class="page-title" id="title-results">Scenario Results</h2>
+          <p class="page-subtitle">Detailed carbon footprint breakdown by activity and your saved scenarios.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); flex-wrap:wrap; margin-bottom:var(--space-4);">
+            <div class="form-group" style="margin:0; flex:1; min-width:200px;">
+              <label for="resultsScenarioSelect">Select Saved Scenario to Inspect</label>
+              <select id="resultsScenarioSelect"></select>
+            </div>
+
+            <!-- ANNUALIZED PROJECTION TOGGLE -->
+            <div>
+              <label>Timeframe Projection</label>
+              <div class="projection-toggle" role="radiogroup" aria-label="Projection timeframe">
+                <button type="button" class="projection-btn active" data-period="1" data-target="results">Weekly</button>
+                <button type="button" class="projection-btn" data-period="16" data-target="results">Semester (16 wks)</button>
+                <button type="button" class="projection-btn" data-period="52" data-target="results">Yearly (52 wks)</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="resultsEmptyState" class="empty-state">
+            <p>No scenario calculated or saved yet.</p>
+            <button type="button" class="btn btn-primary btn-sm" data-goto="calculator">Go to Calculator</button>
+          </div>
+
+          <div id="resultsContent" style="display: none;">
+            <div class="total-banner">
+              <div>
+                <div class="total-label" id="resultsScenarioTitle">Scenario Breakdown</div>
+                <div class="field-hint">Exact decimal calculation (Quantity × Emission Factor)</div>
+              </div>
+              <div class="total-value"><span id="resultsTotalKg">0</span> kg CO₂e</div>
+            </div>
+
+            <!-- FOOTPRINT RATING BADGE & BENCHMARK GAUGE -->
+            <div class="benchmark-gauge-card">
+              <div class="gauge-header">
+                <span class="chart-title">Campus Benchmark Rating</span>
+                <span id="resultsRatingBadge" class="rating-badge rating-low">Low Impact</span>
+              </div>
+              <div class="gauge-track">
+                <div id="resultsGaugeFill" class="gauge-fill" style="width: 0%; background-color: var(--brand);"></div>
+              </div>
+            </div>
+
+            <!-- RESULTS CATEGORY BREAKDOWN CHART -->
+            <div class="category-chart-card">
+              <div class="chart-header">
+                <span class="chart-title">Scenario Share by Category</span>
+              </div>
+              <div class="chart-bar-container">
+                <div id="resultsSegTransport" class="chart-segment segment-transport" style="width: 33%;"></div>
+                <div id="resultsSegEnergy" class="chart-segment segment-energy" style="width: 33%;"></div>
+                <div id="resultsSegDiet" class="chart-segment segment-diet" style="width: 34%;"></div>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-dot segment-transport"></span> Transport (<span id="resultsLegendTransport">0%</span>)</span>
+                <span class="legend-item"><span class="legend-dot segment-energy"></span> Energy (<span id="resultsLegendEnergy">0%</span>)</span>
+                <span class="legend-item"><span class="legend-dot segment-diet"></span> Diet (<span id="resultsLegendDiet">0%</span>)</span>
+              </div>
+            </div>
+
+            <!-- RELATABLE REAL-WORLD IMPACT TRANSLATOR -->
+            <div class="impact-translator-card">
+              <div class="translator-item">
+                <span class="translator-icon">📱</span>
+                <div>
+                  <span class="translator-val" id="resultsEqPhones">0</span>
+                  <span class="translator-lbl">Smartphones Charged</span>
+                </div>
+              </div>
+              <div class="translator-item">
+                <span class="translator-icon">🌳</span>
+                <div>
+                  <span class="translator-val" id="resultsEqTrees">0</span>
+                  <span class="translator-lbl">Tree-Weeks Absorbed</span>
+                </div>
+              </div>
+              <div class="translator-item">
+                <span class="translator-icon">🚗</span>
+                <div>
+                  <span class="translator-val" id="resultsEqGasCar">0 km</span>
+                  <span class="translator-lbl">Gas Car Driving Equivalent</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Activity</th>
+                    <th>Category</th>
+                    <th class="num">Quantity</th>
+                    <th class="num">Factor (kg CO₂e)</th>
+                    <th class="num">Emissions (kg CO₂e)</th>
+                  </tr>
+                </thead>
+                <tbody id="resultsTableBody"></tbody>
+              </table>
+            </div>
+
+            <!-- ASSISTIVE FEATURE: labelled mock (fixed rules, not a live AI API) -->
+            <div class="benchmark-gauge-card" style="margin-top: var(--space-4);">
+              <div class="gauge-header">
+                <span class="chart-title">Ways to lower this week</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="getSuggestionsBtn">Get suggestions</button>
+              </div>
+              <p class="field-hint" style="margin:0;">Labelled mock: these tips come from simple fixed rules, not a live AI API. Log in and save a scenario to use it.</p>
+              <div id="suggestionsList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title">Saved Scenarios</h3>
+          <p class="field-hint" id="savedScenariosScopeHint">Showing scenarios for the current session.</p>
+          <div id="savedScenariosList" class="scenario-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: COMPARE SCENARIOS -->
+    <section id="page-compare" class="page-view" aria-labelledby="title-compare">
+      <div class="page-header">
+        <div class="page-header-text">
+          <h2 class="page-title" id="title-compare">Compare Scenarios</h2>
+          <p class="page-subtitle">Compare your baseline week with a "better" week to see how much CO₂e you save by switching.</p>
+        </div>
+      </div>
+
+      <div id="compareEmptyState" class="card empty-state">
+        <p>Save at least one or two scenarios in the Calculator to compare a Baseline week against a Better week.</p>
+        <button type="button" class="btn btn-primary btn-sm" data-goto="calculator">Create a Scenario</button>
+      </div>
+
+      <div id="compareContent" style="display: none;">
+        <div class="card" style="margin-bottom: var(--space-6);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); flex-wrap:wrap; margin-bottom:var(--space-3);">
+            <h3 class="section-title" style="border:none; margin:0; padding:0;">Select Scenarios</h3>
+            <div class="projection-toggle" role="radiogroup" aria-label="Compare projection timeframe">
+              <button type="button" class="projection-btn active" data-period="1" data-target="compare">Weekly</button>
+              <button type="button" class="projection-btn" data-period="16" data-target="compare">Semester (16 wks)</button>
+              <button type="button" class="projection-btn" data-period="52" data-target="compare">Yearly (52 wks)</button>
+            </div>
+          </div>
+          <div class="grid-2 grid-equal">
+            <div>
+              <label for="compareBaselineSelect">Baseline Week ("Current")</label>
+              <select id="compareBaselineSelect"></select>
+            </div>
+            <div>
+              <label for="compareBetterSelect">Alternative Week ("Better")</label>
+              <select id="compareBetterSelect"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="total-banner">
+            <div>
+              <span class="total-label" id="compareSummaryLabel">Net Weekly CO₂e Difference</span>
+              <span class="field-hint" id="compareSummarySub">Baseline minus Better scenario</span>
+            </div>
+            <div class="total-value" id="compareSavedTotal">0 kg CO₂e</div>
+          </div>
+
+          <!-- SAVINGS IMPACT TRANSLATOR -->
+          <div class="impact-translator-card">
+            <div class="translator-item">
+              <span class="translator-icon">📱</span>
+              <div>
+                <span class="translator-val" id="compareEqPhones">0</span>
+                <span class="translator-lbl">Smartphones Saved</span>
+              </div>
+            </div>
+            <div class="translator-item">
+              <span class="translator-icon">🌳</span>
+              <div>
+                <span class="translator-val" id="compareEqTrees">0</span>
+                <span class="translator-lbl">Tree-Weeks Saved</span>
+              </div>
+            </div>
+            <div class="translator-item">
+              <span class="translator-icon">🚗</span>
+              <div>
+                <span class="translator-val" id="compareEqGasCar">0 km</span>
+                <span class="translator-lbl">Driving Avoided</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Activity</th>
+                  <th class="num">Baseline Input</th>
+                  <th class="num">Baseline (kg)</th>
+                  <th class="num">Better Input</th>
+                  <th class="num">Better (kg)</th>
+                  <th class="num">CO₂e Saved (kg)</th>
+                </tr>
+              </thead>
+              <tbody id="compareTableBody"></tbody>
+              <tfoot>
+                <tr>
+                  <th>Total</th>
+                  <th class="num">—</th>
+                  <th class="num" id="compareFootBaseline">0</th>
+                  <th class="num">—</th>
+                  <th class="num" id="compareFootBetter">0</th>
+                  <th class="num" id="compareFootSaved">0</th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: METHODOLOGY & FAQ -->
+    <section id="page-methodology" class="page-view" aria-labelledby="title-methodology">
+      <div class="page-header">
+        <div class="page-header-text">
+          <h2 class="page-title" id="title-methodology">Methodology &amp; Emission Factors</h2>
+          <p class="page-subtitle">Reference table of emission factors, units, source citations, and version numbers used in the calculator.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: var(--space-6);">
+        <div class="section-title">
+          <span>Emission Factors Table</span>
+          <span class="badge badge-sample">Sample / Default Factors (Replaceable via API)</span>
+        </div>
+
+        <p class="field-hint" style="margin-bottom: var(--space-4);">
+          Formula: <strong>Activity Emissions (kg CO₂e) = Activity Quantity × Emission Factor</strong>. Numbers are computed using exact decimal arithmetic so that 10 km at 0.1 kg/km equals exactly <strong>1 kg</strong> without floating-point rounding drift.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Activity</th>
+                <th>Category</th>
+                <th>Unit</th>
+                <th class="num">Factor (kg CO₂e / unit)</th>
+                <th>Source</th>
+                <th>Version</th>
+              </tr>
+            </thead>
+            <tbody id="methodologyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FAQ SECTION WITH ILLUSTRATIVE THUMBNAIL -->
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:var(--space-4); margin-bottom:var(--space-4); flex-wrap:wrap;">
+          <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=160&q=80" style="width:70px; height:70px; border-radius:var(--radius-sm); object-fit:cover; border:1px solid var(--border);" alt="Campus Collaboration" loading="lazy">
+          <div>
+            <h3 class="section-title" style="border:none; margin:0; padding:0;">
+              <span class="section-title-icon">
+                <span class="icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </span>
+                Frequently Asked Questions
+              </span>
+            </h3>
+            <p class="field-hint" style="margin:2px 0 0;">Common queries regarding calculation methodology, CO₂e standards, and scenario tracking.</p>
+          </div>
+        </div>
+
+        <div class="faq-grid">
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>How are my weekly carbon emissions calculated?</span>
+              <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <p>Each weekly activity quantity (e.g. 10 km of bus travel) is multiplied by its standardized emission factor (e.g. 0.1 kg CO₂e per km). All totals are summed using exact decimal arithmetic so numbers like 10 km at 0.1 kg/km yield exactly 1 kg CO₂e without floating-point artifacts.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>What is CO₂e (Carbon Dioxide Equivalent)?</span>
+              <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <p>CO₂e is the standard metric measure used to compare emissions from various greenhouse gases (like methane and nitrous oxide) based on their global warming potential, expressed in terms of the equivalent amount of carbon dioxide.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>How does the "Prefill Better Version" feature work?</span>
+              <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <p>The "Prefill Better Version" button takes your baseline week numbers and simulates realistic eco-friendly shifts: replacing car travel with bus/cycling, reducing electricity consumption by 15%, and swapping meat-heavy meals for vegetarian options.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Are my calculated scenarios saved across student accounts?</span>
+              <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-answer">
+              <p>Yes! When you log in with your student account, your scenarios are isolated so you only view your own calculations. Guests can also log scenarios locally during their active session.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: LOGIN & REGISTER -->
+    <section id="page-auth" class="page-view" aria-labelledby="title-auth">
+      <div class="page-header" style="text-align: center; justify-content: center;">
+        <div class="page-header-text">
+          <h2 class="page-title" id="title-auth">Student Account</h2>
+          <p class="page-subtitle">Sign in or register so you only see your own saved scenarios.</p>
+        </div>
+      </div>
+
+      <div class="card auth-container">
+        <div class="auth-switch" role="tablist">
+          <button type="button" class="btn btn-secondary btn-sm" id="tabLoginBtn" aria-selected="true">Login</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="tabRegisterBtn" aria-selected="false">Register</button>
+        </div>
+
+        <div id="authMessage" class="inline-msg" role="status"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label for="loginEmail">Email or Student Username</label>
+            <input type="text" id="loginEmail" placeholder="student@college.edu" required>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter password" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Log In</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" style="display: none;" novalidate>
+          <div class="form-group">
+            <label for="registerName">Full Name</label>
+            <input type="text" id="registerName" placeholder="e.g. Aarav Sharma" required>
+          </div>
+          <div class="form-group">
+            <label for="registerEmail">Email or Student Username</label>
+            <input type="text" id="registerEmail" placeholder="student@college.edu" required>
+          </div>
+          <div class="form-group">
+            <label for="registerPassword">Password</label>
+            <input type="password" id="registerPassword" placeholder="Create password" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * BACKEND API ENDPOINTS CONFIGURATION
+     * Note: Centralized here so you can plug in your exact backend routes.
+     */
+    const API_ENDPOINTS = {
+      login: '/api/login',
+      register: '/api/register',
+      factors: '/api/factors',
+      calculate: '/api/calculate',
+      scenarios: '/api/scenarios',
+      compare: '/api/compare',
+      suggestions: '/api/suggestions',
+      me: '/api/me'
+    };
+
+    /**
+     * Talks to the backend. The login token lives in localStorage and is sent
+     * as "Authorization: Bearer <token>" on every request.
+     */
+    const TOKEN_KEY = 'carbon_token';
+    function getToken() {
+      try { return localStorage.getItem(TOKEN_KEY); } catch (e) { return null; }
+    }
+    function setToken(token) {
+      try {
+        if (token) localStorage.setItem(TOKEN_KEY, token);
+        else localStorage.removeItem(TOKEN_KEY);
+      } catch (e) {}
+    }
+
+    async function api(url, options = {}) {
+      const headers = { 'Content-Type': 'application/json' };
+      const token = getToken();
+      if (token) headers.Authorization = 'Bearer ' + token;
+
+      let res;
+      try {
+        res = await fetch(url, { ...options, headers });
+      } catch (e) {
+        throw new Error('Cannot reach the server. Check that the backend is running.');
+      }
+      if (res.status === 204) return null;
+
+      let data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok) {
+        const err = new Error((data && data.error && data.error.message) || 'Request failed (' + res.status + ').');
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    /**
+     * SAMPLE / DEFAULT EMISSION FACTORS
+     * Includes bus_km at 0.1 kg/km so 10 km * 0.1 kg/km = 1 kg exact.
+     */
+    const EMISSION_FACTORS = [
+      {
+        key: 'car_km',
+        label: 'Car Travel',
+        category: 'Transport',
+        unit: 'km',
+        factor: 0.2,
+        source: 'Sample Campus Transport Dataset (Passenger Car Average)',
+        version: 'v2024.1'
+      },
+      {
+        key: 'bus_km',
+        label: 'Bus Travel',
+        category: 'Transport',
+        unit: 'km',
+        factor: 0.1,
+        source: 'Sample Transit Emission Factors (10 km @ 0.1 kg/km = 1 kg)',
+        version: 'v2024.1'
+      },
+      {
+        key: 'cycle_km',
+        label: 'Cycle / Walk',
+        category: 'Transport',
+        unit: 'km',
+        factor: 0,
+        source: 'Zero Direct Tailpipe Emissions Standard',
+        version: 'v2024.1'
+      },
+      {
+        key: 'electricity_kwh',
+        label: 'Electricity Used',
+        category: 'Energy',
+        unit: 'kWh',
+        factor: 0.5,
+        source: 'Sample Grid Electricity Factor',
+        version: 'v2024.1'
+      },
+      {
+        key: 'meat_meals',
+        label: 'Meat Meals',
+        category: 'Diet',
+        unit: 'meals',
+        factor: 2.5,
+        source: 'Sample Dietary Lifecycle Assessment',
+        version: 'v2024.1'
+      },
+      {
+        key: 'veg_meals',
+        label: 'Vegetarian Meals',
+        category: 'Diet',
+        unit: 'meals',
+        factor: 0.5,
+        source: 'Sample Dietary Lifecycle Assessment',
+        version: 'v2024.1'
+      }
+    ];
+
+    /**
+     * Exact decimal formatting helper:
+     * Prevents floating point artifacts (e.g. 0.30000000000000004) and strips unnecessary trailing zeros
+     * so 10 * 0.1 displays as "1" (exact) rather than awkward rounding.
+     */
+    function exactRound(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return 0;
+      return Math.round((num + Number.EPSILON) * 1e6) / 1e6;
+    }
+
+    function formatKg(value) {
+      const clean = exactRound(value);
+      return String(clean);
+    }
+
+    // Number Roll-Up Animation Helper
+    let currentLiveTotalVal = 0;
+
+    function animateNumber(element, startVal, endVal, duration = 300) {
+      const from = Number(startVal) || 0;
+      const to = Number(endVal) || 0;
+      if (from === to) {
+        element.textContent = formatKg(to);
+        return;
+      }
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const current = from + (to - from) * progress;
+        element.textContent = formatKg(current);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          element.textContent = formatKg(to);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    // Theme (Dark / Light Mode) Logic
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeToggleLabel = document.getElementById('themeToggleLabel');
+
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        themeToggleLabel.textContent = 'Light Mode';
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        themeToggleLabel.textContent = 'Dark Mode';
+      }
+      try {
+        localStorage.setItem('app_theme', theme);
+      } catch (e) {}
+    }
+
+    const savedTheme = (function() {
+      try { return localStorage.getItem('app_theme'); } catch(e) { return null; }
+    })();
+    if (savedTheme === 'dark') {
+      applyTheme('dark');
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      applyTheme(isDark ? 'light' : 'dark');
+    });
+
+    // FAQ Accordion Toggle
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
+        item.classList.toggle('open');
+      });
+    });
+
+    // Application State
+    const state = {
+      currentUser: null, // { email, name }
+      users: {},         // email -> { name, email, password }
+      scenariosByUser: {
+        guest: []
+      },
+      activeScenarioId: null,
+      resultsPeriod: 1, // 1, 16, or 52
+      comparePeriod: 1  // 1, 16, or 52
+    };
+
+    function getUserKey() {
+      return state.currentUser ? state.currentUser.email : 'guest';
+    }
+
+    function getCurrentUserScenarios() {
+      const key = getUserKey();
+      if (!state.scenariosByUser[key]) {
+        state.scenariosByUser[key] = [];
+      }
+      return state.scenariosByUser[key];
+    }
+
+    // Navigation
+    const navButtons = document.querySelectorAll('.nav-tab');
+    const pages = {
+      calculator: document.getElementById('page-calculator'),
+      results: document.getElementById('page-results'),
+      compare: document.getElementById('page-compare'),
+      methodology: document.getElementById('page-methodology'),
+      auth: document.getElementById('page-auth')
+    };
+
+    function navigateTo(pageKey) {
+      Object.keys(pages).forEach(k => {
+        pages[k].classList.toggle('active', k === pageKey);
+      });
+      navButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.page === pageKey);
+      });
+
+      if (pageKey === 'results') {
+        renderResultsPage();
+      } else if (pageKey === 'compare') {
+        renderComparePage();
+      } else if (pageKey === 'methodology') {
+        renderMethodologyPage();
+      }
+    }
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.page));
+    });
+
+    document.querySelectorAll('[data-goto]').forEach(btn => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.goto));
+    });
+
+    // Calculator Logic
+    const activityInputs = document.querySelectorAll('[data-activity]');
+    const livePreviewBody = document.getElementById('livePreviewBody');
+    const liveTotalKg = document.getElementById('liveTotalKg');
+    const calcMessage = document.getElementById('calcMessage');
+
+    // Sync Sliders & Steppers
+    function updateSyncedInputs(targetId, newValue) {
+      const numInput = document.getElementById(targetId);
+      const rangeInput = document.getElementById(targetId + 'Range');
+      const clamped = Math.max(0, parseFloat(newValue) || 0);
+
+      if (numInput) numInput.value = clamped;
+      if (rangeInput) rangeInput.value = clamped;
+
+      calcMessage.className = 'inline-msg';
+      renderLivePreview();
+    }
+
+    document.querySelectorAll('.input-slider').forEach(slider => {
+      slider.addEventListener('input', (e) => {
+        const numId = e.target.dataset.sync;
+        const numInput = document.getElementById(numId);
+        if (numInput) numInput.value = e.target.value;
+        calcMessage.className = 'inline-msg';
+        renderLivePreview();
+      });
+    });
+
+    document.querySelectorAll('.stepper-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        const targetId = pill.dataset.stepTarget;
+        const stepVal = parseFloat(pill.dataset.stepVal) || 0;
+        const numInput = document.getElementById(targetId);
+        if (numInput) {
+          const current = parseFloat(numInput.value) || 0;
+          updateSyncedInputs(targetId, current + stepVal);
+        }
+      });
+    });
+
+    function getInputsMap() {
+      const map = {};
+      activityInputs.forEach(input => {
+        const raw = parseFloat(input.value);
+        map[input.dataset.activity] = (!Number.isNaN(raw) && raw >= 0) ? raw : 0;
+      });
+      return map;
+    }
+
+    function computeBreakdown(inputsMap) {
+      let total = 0;
+      const rows = EMISSION_FACTORS.map(item => {
+        const qty = exactRound(inputsMap[item.key] || 0);
+        const emissions = exactRound(qty * item.factor);
+        total = exactRound(total + emissions);
+        return {
+          ...item,
+          quantity: qty,
+          emissions
+        };
+      });
+      return { rows, total };
+    }
+
+    function updateChartBar(rows, total, prefix) {
+      let transport = 0, energy = 0, diet = 0;
+      rows.forEach(r => {
+        if (r.category === 'Transport') transport = exactRound(transport + r.emissions);
+        else if (r.category === 'Energy') energy = exactRound(energy + r.emissions);
+        else if (r.category === 'Diet') diet = exactRound(diet + r.emissions);
+      });
+
+      const segTransport = document.getElementById(prefix + 'SegTransport');
+      const segEnergy = document.getElementById(prefix + 'SegEnergy');
+      const segDiet = document.getElementById(prefix + 'SegDiet');
+      const legTransport = document.getElementById(prefix + 'LegendTransport');
+      const legEnergy = document.getElementById(prefix + 'LegendEnergy');
+      const legDiet = document.getElementById(prefix + 'LegendDiet');
+
+      if (!total || total === 0) {
+        if (segTransport) segTransport.style.width = '33.33%';
+        if (segEnergy) segEnergy.style.width = '33.33%';
+        if (segDiet) segDiet.style.width = '33.34%';
+        if (legTransport) legTransport.textContent = '0%';
+        if (legEnergy) legEnergy.textContent = '0%';
+        if (legDiet) legDiet.textContent = '0%';
+        return;
+      }
+
+      const tPct = exactRound((transport / total) * 100);
+      const ePct = exactRound((energy / total) * 100);
+      const dPct = exactRound((diet / total) * 100);
+
+      if (segTransport) segTransport.style.width = tPct + '%';
+      if (segEnergy) segEnergy.style.width = ePct + '%';
+      if (segDiet) segDiet.style.width = dPct + '%';
+
+      if (legTransport) legTransport.textContent = tPct + '%';
+      if (legEnergy) legEnergy.textContent = ePct + '%';
+      if (legDiet) legDiet.textContent = dPct + '%';
+    }
+
+    // Impact Translators & Benchmark Ratings Helper
+    function updateImpactTranslators(totalKg, prefix = 'live') {
+      const phones = Math.round(totalKg * 120);
+      const trees = exactRound(totalKg * 0.05);
+      const carKm = exactRound(totalKg * 5);
+
+      const elPhones = document.getElementById(prefix + 'EqPhones');
+      const elTrees = document.getElementById(prefix + 'EqTrees');
+      const elCar = document.getElementById(prefix + 'EqGasCar');
+
+      if (elPhones) elPhones.textContent = phones.toLocaleString();
+      if (elTrees) elTrees.textContent = formatKg(trees);
+      if (elCar) elCar.textContent = `${formatKg(carKm)} km`;
+
+      // Gauge & Badge updates
+      const badge = document.getElementById(prefix + 'RatingBadge');
+      const gauge = document.getElementById(prefix + 'GaugeFill');
+
+      if (badge && gauge) {
+        const weeklyEquivalent = totalKg; // rating based on weekly scale
+        const pct = Math.min(100, Math.max(5, Math.round((weeklyEquivalent / 50) * 100)));
+        gauge.style.width = pct + '%';
+
+        if (weeklyEquivalent < 15) {
+          badge.textContent = 'Low Impact';
+          badge.className = 'rating-badge rating-low';
+          gauge.style.backgroundColor = 'var(--brand)';
+        } else if (weeklyEquivalent <= 35) {
+          badge.textContent = 'Average Student';
+          badge.className = 'rating-badge rating-avg';
+          gauge.style.backgroundColor = '#f59e0b';
+        } else {
+          badge.textContent = 'High Impact';
+          badge.className = 'rating-badge rating-high';
+          gauge.style.backgroundColor = 'var(--danger)';
+        }
+      }
+    }
+
+    function renderLivePreview() {
+      const inputsMap = getInputsMap();
+      const { rows, total } = computeBreakdown(inputsMap);
+
+      activityInputs.forEach(input => {
+        const val = parseFloat(input.value) || 0;
+        const range = document.getElementById(input.id + 'Range');
+        if (range) range.value = val;
+      });
+
+      updateChartBar(rows, total, 'live');
+      updateImpactTranslators(total, 'live');
+
+      livePreviewBody.innerHTML = rows.map(r => {
+        const pct = total > 0 ? Math.min(100, Math.round((r.emissions / total) * 100)) : 0;
+        return `
+          <tr>
+            <td>${r.label}</td>
+            <td class="num">${formatKg(r.quantity)} ${r.unit}</td>
+            <td class="num">${formatKg(r.factor)} kg/${r.unit}</td>
+            <td class="num">
+              <strong>${formatKg(r.emissions)}</strong>
+              <div class="inline-progress-track" title="${pct}% of footprint">
+                <div class="inline-progress-fill" style="width: ${pct}%;"></div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      animateNumber(liveTotalKg, currentLiveTotalVal, total, 300);
+      currentLiveTotalVal = total;
+    }
+
+    activityInputs.forEach(input => {
+      input.addEventListener('input', () => {
+        calcMessage.className = 'inline-msg';
+        renderLivePreview();
+      });
+    });
+
+    // Prefill a "Better" week draft based on current numbers
+    document.getElementById('makeBetterDraftBtn').addEventListener('click', () => {
+      const current = getInputsMap();
+      const shiftedCarToBus = exactRound(current.car_km * 0.5);
+      const shiftedCarToCycle = exactRound(current.car_km - shiftedCarToBus);
+      const shiftedMeatToVeg = exactRound(Math.ceil(current.meat_meals * 0.5));
+
+      updateSyncedInputs('carKm', 0);
+      updateSyncedInputs('busKm', exactRound(current.bus_km + shiftedCarToBus));
+      updateSyncedInputs('cycleKm', exactRound(current.cycle_km + shiftedCarToCycle));
+      updateSyncedInputs('electricityKwh', exactRound(current.electricity_kwh * 0.85));
+      updateSyncedInputs('meatMeals', exactRound(Math.max(0, current.meat_meals - shiftedMeatToVeg)));
+      updateSyncedInputs('vegMeals', exactRound(current.veg_meals + shiftedMeatToVeg));
+
+      const nameField = document.getElementById('scenarioName');
+      if (!nameField.value.trim() || nameField.value.trim() === 'Current Week') {
+        nameField.value = 'Better Week';
+      }
+
+      calcMessage.textContent = 'Prefilled a lower-carbon "Better Week" by shifting car km to bus/cycle, reducing electricity by 15%, and swapping half of meat meals to vegetarian.';
+      calcMessage.className = 'inline-msg info';
+      renderLivePreview();
+    });
+
+    document.getElementById('resetCalcBtn').addEventListener('click', () => {
+      activityInputs.forEach(input => { updateSyncedInputs(input.id, 0); });
+      document.getElementById('scenarioName').value = '';
+      calcMessage.className = 'inline-msg';
+      renderLivePreview();
+    });
+
+    document.getElementById('calculatorForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('scenarioName');
+      const name = nameInput.value.trim();
+
+      if (!name) {
+        calcMessage.textContent = 'Please enter a Scenario Name (e.g. "Current Week" or "Better Week") before saving.';
+        calcMessage.className = 'inline-msg error';
+        nameInput.focus();
+        return;
+      }
+
+      for (const input of activityInputs) {
+        const val = parseFloat(input.value);
+        if (val < 0) {
+          calcMessage.textContent = 'Activity values cannot be negative.';
+          calcMessage.className = 'inline-msg error';
+          input.focus();
+          return;
+        }
+      }
+
+      const inputs = getInputsMap();
+      const computed = computeBreakdown(inputs);
+      const scenarios = getCurrentUserScenarios();
+      let newScenario;
+
+      if (state.currentUser) {
+        // Logged in: the backend validates, stores and recalculates the scenario.
+        const saveBtn = e.target.querySelector('button[type="submit"]');
+        saveBtn.disabled = true;
+        try {
+          const activities = EMISSION_FACTORS.map(f => ({ type: f.key, amount: inputs[f.key] || 0, unit: f.unit }));
+          newScenario = await api(API_ENDPOINTS.scenarios, {
+            method: 'POST',
+            body: JSON.stringify({ label: name, activities })
+          });
+        } catch (err) {
+          if (err.status === 401) { handleSessionExpired(); return; }
+          calcMessage.textContent = err.message;
+          calcMessage.className = 'inline-msg error';
+          return;
+        } finally {
+          saveBtn.disabled = false;
+        }
+      } else {
+        // Guest: kept in this browser tab only.
+        newScenario = {
+          id: 'scn_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          inputs,
+          total: computed.total,
+          rows: computed.rows
+        };
+      }
+
+      scenarios.push(newScenario);
+      state.activeScenarioId = newScenario.id;
+      calcMessage.className = 'inline-msg';
+      navigateTo('results');
+    });
+
+    // Timeframe Projection Toggle Buttons
+    document.querySelectorAll('.projection-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.target;
+        const period = parseInt(btn.dataset.period, 10) || 1;
+
+        const parent = btn.closest('.projection-toggle');
+        parent.querySelectorAll('.projection-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        if (target === 'results') {
+          state.resultsPeriod = period;
+          renderResultsPage();
+        } else if (target === 'compare') {
+          state.comparePeriod = period;
+          renderComparePage();
+        }
+      });
+    });
+
+    // Results Page Logic
+    const resultsScenarioSelect = document.getElementById('resultsScenarioSelect');
+    const resultsEmptyState = document.getElementById('resultsEmptyState');
+    const resultsContent = document.getElementById('resultsContent');
+    const resultsScenarioTitle = document.getElementById('resultsScenarioTitle');
+    const resultsTotalKg = document.getElementById('resultsTotalKg');
+    const resultsTableBody = document.getElementById('resultsTableBody');
+    const savedScenariosList = document.getElementById('savedScenariosList');
+    const savedScenariosScopeHint = document.getElementById('savedScenariosScopeHint');
+
+    let currentResultsTotalVal = 0;
+
+    function renderResultsPage() {
+      const scenarios = getCurrentUserScenarios();
+      savedScenariosScopeHint.textContent = state.currentUser
+        ? `Showing saved scenarios for ${state.currentUser.name} (${state.currentUser.email}).`
+        : 'Showing scenarios for Guest session. Log in to keep scenarios separated by student account.';
+
+      if (scenarios.length === 0) {
+        resultsScenarioSelect.innerHTML = '<option value="">No saved scenarios</option>';
+        resultsScenarioSelect.disabled = true;
+        resultsEmptyState.style.display = 'block';
+        resultsContent.style.display = 'none';
+        savedScenariosList.innerHTML = '<div class="empty-state"><p>No scenarios saved under this account yet.</p></div>';
+        return;
+      }
+
+      resultsScenarioSelect.disabled = false;
+      if (!state.activeScenarioId || !scenarios.some(s => s.id === state.activeScenarioId)) {
+        state.activeScenarioId = scenarios[scenarios.length - 1].id;
+      }
+
+      resultsScenarioSelect.innerHTML = scenarios.map(s => `
+        <option value="${s.id}" ${s.id === state.activeScenarioId ? 'selected' : ''}>
+          ${escapeHtml(s.name)} (${formatKg(s.total)} kg CO₂e/wk)
+        </option>
+      `).join('');
+
+      const active = scenarios.find(s => s.id === state.activeScenarioId) || scenarios[0];
+      resultsEmptyState.style.display = 'none';
+      resultsContent.style.display = 'block';
+
+      const period = state.resultsPeriod || 1;
+      const projectedTotal = exactRound(active.total * period);
+
+      let periodSuffix = '';
+      if (period === 16) periodSuffix = ' (Semester - 16 wks)';
+      else if (period === 52) periodSuffix = ' (Yearly - 52 wks)';
+
+      resultsScenarioTitle.textContent = `${active.name} — Breakdown${periodSuffix}`;
+      animateNumber(resultsTotalKg, currentResultsTotalVal, projectedTotal, 300);
+      currentResultsTotalVal = projectedTotal;
+
+      updateChartBar(active.rows, active.total, 'results');
+      updateImpactTranslators(projectedTotal, 'results');
+
+      resultsTableBody.innerHTML = active.rows.map(r => {
+        const projQty = exactRound(r.quantity * period);
+        const projEmissions = exactRound(r.emissions * period);
+        const pct = active.total > 0 ? Math.min(100, Math.round((r.emissions / active.total) * 100)) : 0;
+        return `
+          <tr>
+            <td><strong>${r.label}</strong></td>
+            <td>${r.category}</td>
+            <td class="num">${formatKg(projQty)} ${r.unit}</td>
+            <td class="num">${formatKg(r.factor)} kg/${r.unit}</td>
+            <td class="num">
+              <strong>${formatKg(projEmissions)} kg</strong>
+              <div class="inline-progress-track" title="${pct}% of total">
+                <div class="inline-progress-fill" style="width: ${pct}%;"></div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      savedScenariosList.innerHTML = scenarios.map(s => `
+        <div class="scenario-item">
+          <div class="scenario-meta">
+            <strong>${escapeHtml(s.name)}</strong>
+            <span>Total: ${formatKg(s.total)} kg CO₂e/wk</span>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary btn-sm" data-load-calc="${s.id}">Edit in Calculator</button>
+            <button type="button" class="btn btn-danger btn-sm" data-delete-scn="${s.id}">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      savedScenariosList.querySelectorAll('[data-load-calc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = scenarios.find(s => s.id === btn.dataset.loadCalc);
+          if (!target) return;
+          document.getElementById('scenarioName').value = target.name + ' (Better)';
+          updateSyncedInputs('carKm', target.inputs.car_km);
+          updateSyncedInputs('busKm', target.inputs.bus_km);
+          updateSyncedInputs('cycleKm', target.inputs.cycle_km);
+          updateSyncedInputs('electricityKwh', target.inputs.electricity_kwh);
+          updateSyncedInputs('meatMeals', target.inputs.meat_meals);
+          updateSyncedInputs('vegMeals', target.inputs.veg_meals);
+          renderLivePreview();
+          navigateTo('calculator');
+        });
+      });
+
+      savedScenariosList.querySelectorAll('[data-delete-scn]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.deleteScn;
+          const idx = scenarios.findIndex(s => s.id === id);
+          if (idx === -1) return;
+          if (state.currentUser) {
+            try {
+              await api(API_ENDPOINTS.scenarios + '/' + encodeURIComponent(id), { method: 'DELETE' });
+            } catch (err) {
+              if (err.status === 401) { handleSessionExpired(); return; }
+              if (err.status !== 404) {
+                savedScenariosScopeHint.textContent = 'Could not delete: ' + err.message;
+                return;
+              }
+            }
+          }
+          scenarios.splice(idx, 1);
+          renderResultsPage();
+        });
+      });
+    }
+
+    resultsScenarioSelect.addEventListener('change', () => {
+      state.activeScenarioId = resultsScenarioSelect.value;
+      document.getElementById('suggestionsList').innerHTML = '';
+      renderResultsPage();
+    });
+
+    // Compare Scenarios Page Logic
+    const compareEmptyState = document.getElementById('compareEmptyState');
+    const compareContent = document.getElementById('compareContent');
+    const compareBaselineSelect = document.getElementById('compareBaselineSelect');
+    const compareBetterSelect = document.getElementById('compareBetterSelect');
+    const compareSavedTotal = document.getElementById('compareSavedTotal');
+    const compareSummaryLabel = document.getElementById('compareSummaryLabel');
+    const compareTableBody = document.getElementById('compareTableBody');
+    const compareFootBaseline = document.getElementById('compareFootBaseline');
+    const compareFootBetter = document.getElementById('compareFootBetter');
+    const compareFootSaved = document.getElementById('compareFootSaved');
+
+    function renderComparePage() {
+      const scenarios = getCurrentUserScenarios();
+      if (scenarios.length === 0) {
+        compareEmptyState.style.display = 'block';
+        compareContent.style.display = 'none';
+        return;
+      }
+
+      compareEmptyState.style.display = 'none';
+      compareContent.style.display = 'block';
+
+      const prevBase = compareBaselineSelect.value;
+      const prevBetter = compareBetterSelect.value;
+
+      const optionsHtml = scenarios.map(s => `
+        <option value="${s.id}">${escapeHtml(s.name)} (${formatKg(s.total)} kg CO₂e/wk)</option>
+      `).join('');
+
+      compareBaselineSelect.innerHTML = optionsHtml;
+      compareBetterSelect.innerHTML = optionsHtml;
+
+      if (scenarios.some(s => s.id === prevBase)) {
+        compareBaselineSelect.value = prevBase;
+      } else {
+        compareBaselineSelect.value = scenarios[0].id;
+      }
+
+      if (scenarios.some(s => s.id === prevBetter)) {
+        compareBetterSelect.value = prevBetter;
+      } else {
+        compareBetterSelect.value = scenarios[scenarios.length - 1].id;
+      }
+
+      updateComparisonTable();
+    }
+
+    function updateComparisonTable() {
+      const scenarios = getCurrentUserScenarios();
+      const base = scenarios.find(s => s.id === compareBaselineSelect.value) || scenarios[0];
+      const better = scenarios.find(s => s.id === compareBetterSelect.value) || scenarios[scenarios.length - 1];
+      if (!base || !better) return;
+
+      const period = state.comparePeriod || 1;
+      const baseTotalProj = exactRound(base.total * period);
+      const betterTotalProj = exactRound(better.total * period);
+      const totalSaved = exactRound(baseTotalProj - betterTotalProj);
+
+      let periodLabel = 'per Week';
+      if (period === 16) periodLabel = 'per Semester (16 wks)';
+      else if (period === 52) periodLabel = 'per Academic Year (52 wks)';
+
+      if (totalSaved >= 0) {
+        compareSummaryLabel.textContent = `CO₂e Saved ${periodLabel} by Switching`;
+        compareSavedTotal.textContent = `${formatKg(totalSaved)} kg CO₂e saved`;
+        compareSavedTotal.style.color = 'var(--brand)';
+      } else {
+        compareSummaryLabel.textContent = `Additional CO₂e ${periodLabel}`;
+        compareSavedTotal.textContent = `+${formatKg(Math.abs(totalSaved))} kg CO₂e`;
+        compareSavedTotal.style.color = 'var(--danger)';
+      }
+
+      // Savings Translator update
+      updateImpactTranslators(Math.abs(totalSaved), 'compare');
+
+      const maxEmissions = Math.max(baseTotalProj, betterTotalProj, 1);
+
+      compareTableBody.innerHTML = EMISSION_FACTORS.map((factorItem, idx) => {
+        const baseRow = base.rows[idx];
+        const betterRow = better.rows[idx];
+        const baseEm = exactRound(baseRow.emissions * period);
+        const betterEm = exactRound(betterRow.emissions * period);
+        const baseQty = exactRound(baseRow.quantity * period);
+        const betterQty = exactRound(betterRow.quantity * period);
+        const diff = exactRound(baseEm - betterEm);
+        const diffLabel = diff > 0 ? `${formatKg(diff)} kg saved` : (diff < 0 ? `+${formatKg(Math.abs(diff))} kg` : '0 kg');
+
+        const basePct = Math.min(100, Math.round((baseEm / maxEmissions) * 100));
+        const betterPct = Math.min(100, Math.round((betterEm / maxEmissions) * 100));
+
+        return `
+          <tr>
+            <td>
+              <strong>${factorItem.label}</strong>
+              <div class="compare-bar-container">
+                <div class="compare-bar-row">
+                  <span style="width:28px;">Base:</span>
+                  <div class="compare-bar-track">
+                    <div class="compare-bar-fill-base" style="width: ${basePct}%;"></div>
+                  </div>
+                </div>
+                <div class="compare-bar-row">
+                  <span style="width:28px;">Better:</span>
+                  <div class="compare-bar-track">
+                    <div class="compare-bar-fill-better" style="width: ${betterPct}%;"></div>
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="num">${formatKg(baseQty)} ${factorItem.unit}</td>
+            <td class="num">${formatKg(baseEm)}</td>
+            <td class="num">${formatKg(betterQty)} ${factorItem.unit}</td>
+            <td class="num">${formatKg(betterEm)}</td>
+            <td class="num"><strong>${diffLabel}</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      compareFootBaseline.textContent = `${formatKg(baseTotalProj)} kg`;
+      compareFootBetter.textContent = `${formatKg(betterTotalProj)} kg`;
+      compareFootSaved.textContent = `${formatKg(totalSaved)} kg`;
+    }
+
+    compareBaselineSelect.addEventListener('change', updateComparisonTable);
+    compareBetterSelect.addEventListener('change', updateComparisonTable);
+
+    // Methodology Page Logic
+    const methodologyTableBody = document.getElementById('methodologyTableBody');
+    function renderMethodologyPage() {
+      methodologyTableBody.innerHTML = EMISSION_FACTORS.map(f => `
+        <tr>
+          <td><strong>${f.label}</strong></td>
+          <td>${f.category}</td>
+          <td>${f.unit}</td>
+          <td class="num"><strong>${formatKg(f.factor)}</strong></td>
+          <td>${escapeHtml(f.source)}</td>
+          <td><span class="badge badge-green">${escapeHtml(f.version)}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    // Auth (Login & Register) Logic
+    const tabLoginBtn = document.getElementById('tabLoginBtn');
+    const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const authMessage = document.getElementById('authMessage');
+    const currentUserStatus = document.getElementById('currentUserStatus');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const navAuthBtn = document.getElementById('navAuthBtn');
+
+    function setAuthMode(mode) {
+      authMessage.className = 'inline-msg';
+      if (mode === 'login') {
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+        tabLoginBtn.classList.replace('btn-secondary', 'btn-primary');
+        tabRegisterBtn.classList.replace('btn-primary', 'btn-secondary');
+      } else {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+        tabRegisterBtn.classList.replace('btn-secondary', 'btn-primary');
+        tabLoginBtn.classList.replace('btn-primary', 'btn-secondary');
+      }
+    }
+
+    tabLoginBtn.addEventListener('click', () => setAuthMode('login'));
+    tabRegisterBtn.addEventListener('click', () => setAuthMode('register'));
+
+    function updateHeaderUserUI() {
+      if (state.currentUser) {
+        currentUserStatus.textContent = `${state.currentUser.name} (${state.currentUser.email})`;
+        logoutBtn.style.display = 'inline-flex';
+        navAuthBtn.textContent = 'Account';
+      } else {
+        currentUserStatus.textContent = 'Guest (Not logged in)';
+        logoutBtn.style.display = 'none';
+        navAuthBtn.textContent = 'Login / Register';
+      }
+    }
+
+    function showAuthError(message) {
+      authMessage.textContent = message;
+      authMessage.className = 'inline-msg error';
+    }
+
+    /** Store the token, remember the user, and load their saved scenarios from the server. */
+    async function startSession(data) {
+      setToken(data.token);
+      state.currentUser = { name: data.user.name, email: data.user.email };
+      state.activeScenarioId = null;
+      try {
+        state.scenariosByUser[data.user.email] = await api(API_ENDPOINTS.scenarios);
+      } catch (err) {
+        state.scenariosByUser[data.user.email] = [];
+      }
+      updateHeaderUserUI();
+    }
+
+    function handleSessionExpired() {
+      setToken(null);
+      state.currentUser = null;
+      state.activeScenarioId = null;
+      updateHeaderUserUI();
+      setAuthMode('login');
+      showAuthError('Your session has expired. Please log in again.');
+      navigateTo('auth');
+    }
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('registerName').value.trim();
+      const email = document.getElementById('registerEmail').value.trim().toLowerCase();
+      const password = document.getElementById('registerPassword').value;
+
+      if (!name || !email || !password) {
+        showAuthError('Please fill in all registration fields.');
+        return;
+      }
+      if (password.length < 8) {
+        showAuthError('Password must be at least 8 characters.');
+        return;
+      }
+
+      const btn = registerForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        const data = await api(API_ENDPOINTS.register, {
+          method: 'POST',
+          body: JSON.stringify({ name, email, password })
+        });
+        await startSession(data);
+        registerForm.reset();
+        navigateTo('calculator');
+      } catch (err) {
+        showAuthError(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+
+      if (!email || !password) {
+        showAuthError('Please enter both email/username and password.');
+        return;
+      }
+
+      const btn = loginForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        const data = await api(API_ENDPOINTS.login, {
+          method: 'POST',
+          body: JSON.stringify({ email, password })
+        });
+        await startSession(data);
+        loginForm.reset();
+        navigateTo('calculator');
+      } catch (err) {
+        showAuthError(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      setToken(null);
+      state.currentUser = null;
+      state.activeScenarioId = null;
+      updateHeaderUserUI();
+      navigateTo('auth');
+    });
+
+    // Assistive feature (labelled mock): ask the backend for tips on the open scenario.
+    const getSuggestionsBtn = document.getElementById('getSuggestionsBtn');
+    const suggestionsList = document.getElementById('suggestionsList');
+
+    getSuggestionsBtn.addEventListener('click', async () => {
+      const active = getCurrentUserScenarios().find(s => s.id === state.activeScenarioId);
+      if (!state.currentUser || !active) {
+        suggestionsList.innerHTML = '<p class="field-hint">Log in and save a scenario first, then try again.</p>';
+        return;
+      }
+      getSuggestionsBtn.disabled = true;
+      try {
+        const data = await api(API_ENDPOINTS.suggestions, {
+          method: 'POST',
+          body: JSON.stringify({ scenario_id: active.id })
+        });
+        suggestionsList.innerHTML =
+          '<p class="field-hint"><strong>' + escapeHtml(data.label) + '</strong></p>' +
+          data.suggestions.map(s => `
+            <div class="scenario-item" style="margin-top: 8px;">
+              <div class="scenario-meta">
+                <strong>${escapeHtml(s.title)}</strong>
+                <span>${escapeHtml(s.detail)}</span>
+              </div>
+              <span class="badge badge-green">~${formatKg(s.estimated_saving_kg)} kg/wk</span>
+            </div>
+          `).join('');
+      } catch (err) {
+        if (err.status === 401) { handleSessionExpired(); return; }
+        suggestionsList.innerHTML = '<p class="field-hint">' + escapeHtml(err.message) + '</p>';
+      } finally {
+        getSuggestionsBtn.disabled = false;
+      }
+    });
+
+    // Use the factor table stored in the database, if the backend is reachable.
+    async function loadFactorsFromApi() {
+      try {
+        const list = await api(API_ENDPOINTS.factors);
+        if (Array.isArray(list) && list.length) {
+          EMISSION_FACTORS.splice(0, EMISSION_FACTORS.length, ...list.map(f => ({
+            key: f.key, label: f.label, category: f.category, unit: f.unit,
+            factor: f.factor, source: f.source, version: f.version
+          })));
+          renderLivePreview();
+          renderMethodologyPage();
+        }
+      } catch (err) {
+        // Backend not reachable: keep the built-in sample factors.
+      }
+    }
+
+    // If a login token is saved, bring the session back after a page refresh.
+    async function restoreSession() {
+      if (!getToken()) return;
+      try {
+        const data = await api(API_ENDPOINTS.me);
+        await startSession({ token: getToken(), user: data.user });
+      } catch (err) {
+        if (err.status === 401) setToken(null);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initialize views
+    setAuthMode('login');
+    renderLivePreview();
+    renderMethodologyPage();
+    loadFactorsFromApi();
+    restoreSession();
+  </script>
+</body>
+</html>
